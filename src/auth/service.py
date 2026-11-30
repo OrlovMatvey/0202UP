@@ -1,6 +1,7 @@
 """Модуль бизнес-логики для сервиса Регистрации/Авторизации"""
 from datetime import UTC, datetime, timedelta
 
+from redis import Redis
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -9,6 +10,7 @@ from src.exceptions import ConflictError, IncorrectInput, NotFoundError
 from src.security import (
     create_access_token,
     create_refresh_token,
+    decode_token,
     hash_password,
     verify_password,
 )
@@ -127,12 +129,19 @@ def join_user_token(user_id: int, refresh_token: str, db: Session) -> None:
     db.commit()
 
 
-def delete_refresh_token(refresh_token: str, db: Session) -> None:
-    """Удаление refresh токена пользователя
+def logout_user(
+    refresh_token: str,
+    access_token: str,
+    db: Session,
+    redis: Redis
+) -> None:
+    """Удаление refresh токена пользователя+blacklist
 
     Args:
         refresh_token (str): Refresh token.
+        access_token (str): Access token.
         db (Session): Объект сессии БД.
+        redis (Redis): Объект сессии Redis.
     Raises:
         NotFoundError: Refresh токен не найден.
     """
@@ -143,3 +152,9 @@ def delete_refresh_token(refresh_token: str, db: Session) -> None:
         raise NotFoundError(detail="Refresh токен не найден")
     db.delete(usertoken_object)
     db.commit()
+
+    payload = decode_token(access_token)
+    if payload and (jti := payload.get("jti")) and (exp := payload.get("exp")):
+        ttl = int(exp) - int(datetime.now(UTC).timestamp())
+        if ttl > 0:
+            redis.setex(name=f"blacklist:{jti}", time=ttl, value="revoked")

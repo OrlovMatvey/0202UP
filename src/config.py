@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     DB_URL: str
     MASTER_URL: str
     DB_NAME: str
+    REDIS_URL: str
     TEMPLATES_DIR: Path = Field(DOTENV/"src/templates")
     STATIC_DIR: Path = Field(DOTENV/"src/static")
 

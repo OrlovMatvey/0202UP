@@ -1,4 +1,5 @@
 """Модуль для функций криптографии"""
+import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -48,6 +49,7 @@ def create_access_token(token_data: dict[str, Any]) -> str:
         minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
     )
     token_data["exp"] = expire
+    token_data["jti"] = str(uuid.uuid4())
     token = jwt.encode(
         token_data, settings.SECRET_KEY, algorithm=settings.ALGORITHM
     )
