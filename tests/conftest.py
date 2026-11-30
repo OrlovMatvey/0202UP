@@ -32,6 +32,7 @@ def fake_redis():
     yield r
     r.flushall()
 
+
 @pytest.fixture(scope="session", autouse=True)
 def setup_test_database():
     init_database(db_name=TEST_DB_NAME, target_engine=test_engine)
