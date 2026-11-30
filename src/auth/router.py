@@ -97,9 +97,12 @@ def get_register_page(request: Request) -> Response:
     Returns:
         Response: Страница регистрации или редирект на главную страницу.
     """
+    """
     access_token = request.cookies.get("access_token")
+
     if access_token and decode_token(access_token):
         return RedirectResponse(url="/", status_code=303)
+    """
     return TEMPLATES.TemplateResponse(request=request, name="user_up.html")
 
 
@@ -113,9 +116,11 @@ def get_login_page(request: Request) -> Response:
     Returns:
         Response: Страница авторизации или редирект на главную страницу.
     """
+    """
     access_token = request.cookies.get("access_token")
     if access_token and decode_token(access_token):
         return RedirectResponse(url="/", status_code=303)
+    """
     return TEMPLATES.TemplateResponse(request=request, name="user_in.html")
 
 
