@@ -23,7 +23,7 @@ jobs:
     # Поднимаем изолированный контейнер с Microsoft SQL Server
     services:
       mssql:
-        image: ://microsoft.com
+        image: mcr.microsoft.com/mssql/server:2022-latest
         env:
           ACCEPT_EULA: "Y"
           MSSQL_SA_PASSWORD: "StrongTestPassword123!"
