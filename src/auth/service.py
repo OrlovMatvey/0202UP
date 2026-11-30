@@ -1,8 +1,8 @@
 """Модуль бизнес-логики для сервиса Регистрации/Авторизации"""
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select
 from redis import Redis
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from src.config import settings
@@ -129,7 +129,12 @@ def join_user_token(user_id: int, refresh_token: str, db: Session) -> None:
     db.commit()
 
 
-def logout_user(refresh_token: str, access_token: str, db: Session, redis: Redis) -> None:
+def logout_user(
+    refresh_token: str,
+    access_token: str,
+    db: Session,
+    redis: Redis
+) -> None:
     """Удаление refresh токена пользователя+blacklist
 
     Args:
