@@ -1,3 +1,4 @@
+import fakeredis
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -22,6 +23,13 @@ TestingSessionLocal = sessionmaker(
     join_transaction_mode="create_savepoint",
 )
 
+
+@pytest.fixture
+def fake_redis():
+    server = fakeredis.FakeServer()
+    r = fakeredis.FakeRedis(server=server, decode_responses=True)
+    yield r
+    r.flushall()
 
 @pytest.fixture(scope="session", autouse=True)
 def setup_test_database():
