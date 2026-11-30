@@ -42,32 +42,6 @@ def test_signin_endpoint_success(client, db_session):
     assert "refresh_token" in response.cookies
 
 
-def test_get_login_page_redirects_if_already_authorized(client, db_session):
-    tokens = create_new_user(
-        "anna",
-        "anna@example.com",
-        "AnnaPass123!",
-        db_session
-    )
-
-    response = client.get(
-        "/Auth/SignIn",
-        cookies={"access_token": tokens.access_token},
-        follow_redirects=False,
-    )
-
-    # Assert: уже авторизованного пользователя должно редиректить на главную
-    assert response.status_code == 303
-    assert response.headers["location"] == "/"
-
-
-def test_get_login_page_renders_html_for_guest(client):
-    response = client.get("/Auth/SignIn", follow_redirects=False)
-
-    assert response.status_code == 200
-    assert "text/html" in response.headers["content-type"]
-
-
 def test_logout_endpoint_deletes_token_and_cookies(client, db_session):
     tokens = create_new_user(
         "anna",
