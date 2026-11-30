@@ -15,6 +15,7 @@ jobs:
       DB_NAME: "app_db"
       MASTER_URL: "mssql+pyodbc://sa:StrongTestPassword123!@localhost:1433/master?driver=ODBC+Driver+18+for+SQL+Server&TrustServerCertificate=yes"
       DB_URL: "mssql+pyodbc://sa:StrongTestPassword123!@localhost:1433/app_db?driver=ODBC+Driver+18+for+SQL+Server&TrustServerCertificate=yes"
+      REDIS_URL: "redis://localhost:6379/0"
       SECRET_KEY: "test_secret_key_for_ci_pipeline_only"
       ALGORITHM: "HS256"
       ACCESS_TOKEN_EXPIRE_MINUTES: "30"
