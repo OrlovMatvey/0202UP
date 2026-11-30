@@ -1,0 +1,42 @@
+[project]
+name = "0202up"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "sqlalchemy",
+    "pyodbc",
+    # ... ваши остальные зависимости
+]
+
+# Необязательная секция для инструментов разработки (ставится через pip install -e ".[dev]")
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "httpx",
+    "ruff",
+    "pytest-cov",
+]
+
+# --- Настройки тестов и линтера в этом же файле ---
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+exclude = [".venv", "venv", ".git", "__pycache__"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+"tests/conftest.py" = ["F401"]
+"src/init_db.py" = ["F401"]
