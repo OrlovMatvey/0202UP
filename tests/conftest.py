@@ -53,7 +53,7 @@ def db_session():
 
 
 @pytest.fixture
-def client(db_session):
+def client(db_session, fake_redis):
     def override_get_db():
         try:
             yield db_session
@@ -62,6 +62,7 @@ def client(db_session):
             raise
 
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_redis] = lambda: fake_redis
 
     with TestClient(app) as test_client:
         yield test_client
