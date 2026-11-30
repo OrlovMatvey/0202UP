@@ -68,7 +68,11 @@ def general_exception_handler(
         HTMLResponse: Шаблон с выводом ошибки.
     """
     if isinstance(exc, (RequestValidationError, ValidationError)):
-        context = {"status_code": 422, "detail": "Некорректные данные в форме. Проверьте правильность заполнения полей."}
+        context = {
+            "status_code": 422,
+            "detail": "Некорректные данные в форме. "
+            "Проверьте правильность заполнения полей."
+        }
     else:
         context = {"status_code": exc.status_code, "detail": exc.detail}
     return TEMPLATES.TemplateResponse(

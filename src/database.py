@@ -26,4 +26,7 @@ class Base(DeclarativeBase):
         Returns:
             dict[str, Any]: Словарь с данными объекта
         """
-        return {field.name: getattr(self, field.name) for field in self.__table__.columns}
+        return {
+            field.name: getattr(self, field.name)
+            for field in self.__table__.columns
+        }

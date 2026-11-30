@@ -46,7 +46,7 @@ def test_create_new_user_duplicate_email(db_session):
 
 
 def test_authenticate_user_success_and_token_update(db_session):
-    first_tokens = create_new_user(
+    first_tokens = create_new_user(  # noqa: F841
         "ivan",
         "ivan@example.com",
         "Pass123",
