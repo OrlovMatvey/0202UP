@@ -26,3 +26,8 @@ class UnauthorizedError(AppException):
 class ConflictError(AppException):
     status_code = 409
     detail = "Данный email уже занят"
+
+
+class RateLimitExceeded(AppException):
+    status_code = 429
+    detail = "Превышено количество запросов"

@@ -1,4 +1,5 @@
 """Модуль за зависимостей FastAPI"""
+import time
 from collections.abc import Iterator
 
 from fastapi import Depends, Request
@@ -6,8 +7,9 @@ from redis import Redis
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from src.common import CurrentUserModel
 from src.config import settings
-from src.exceptions import UnauthorizedError
+from src.exceptions import RateLimitExceeded, UnauthorizedError
 from src.security import create_access_token, decode_token
 
 
@@ -30,6 +32,8 @@ def get_db() -> Iterator[Session]:
 
 
 redis_client = Redis.from_url(settings.REDIS_URL, decode_responses=True)
+
+
 def get_redis() -> Redis:
     return redis_client
 
@@ -75,3 +79,44 @@ def is_authenticated(
                 return new_access_token
 
     raise UnauthorizedError()
+
+
+def get_current_user(
+    request: Request,
+    access_token: str = Depends(is_authenticated),
+    db: Session = Depends(get_db)
+) -> CurrentUserModel:
+    """Зависимость для получения текущего пользователя
+
+    Args:
+        request (Request): Тело запроса.
+        access_token (str, optional): Access token из зависимости.
+        db (Session, optional): Объект сессии в БД.
+
+    Returns:
+        CurrentUserModel: Текущий пользователь
+    """
+    from src.auth import UserData
+    user_id = decode_token(access_token)["sub"]
+    user_object = db.scalar(select(UserData).where(UserData.id == user_id))
+    user_object = CurrentUserModel.model_validate(user_object)
+
+    request.state.user = user_object
+
+    return user_object
+
+
+def is_rate_limited(
+        current_user: CurrentUserModel = Depends(get_current_user),
+        limit: int = 10,
+        window_seconds: int = 60,
+        redis: Redis = Depends(get_redis)
+        ) -> bool:
+    current_window = int(time.time() // window_seconds)
+    key = f"rate_limit:{current_user.id}:{current_window}"
+    with redis.pipeline() as pipe:
+        pipe.incr(key)
+        pipe.expire(key, window_seconds)
+        request_count, _ = pipe.execute()
+    if request_count > limit:
+        raise RateLimitExceeded

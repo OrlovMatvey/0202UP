@@ -5,8 +5,7 @@ from redis import Redis
 from sqlalchemy.orm import Session
 
 from src.common import TEMPLATES
-from src.dependencies import get_db
-from src.redis_client import get_redis
+from src.dependencies import get_db, get_redis
 
 from .schemas import LoginModel, RegisterModel, TokenCookiesModel
 from .service import authenticate_user, create_new_user, logout_user
