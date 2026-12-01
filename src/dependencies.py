@@ -65,6 +65,8 @@ def is_authenticated(
             revoked_token = redis.exists(f"blacklist:{jti}")
             if not revoked_token:
                 return access_token
+            else:
+                return "Неправильна"
     if refresh_token:
         token_data = decode_token(refresh_token)
         if token_data:
@@ -97,7 +99,7 @@ def get_current_user(
         CurrentUserModel: Текущий пользователь
     """
     from src.auth import UserData
-    user_id = decode_token(access_token)["sub"]
+    user_id = (decode_token(access_token))["sub"]
     user_object = db.scalar(select(UserData).where(UserData.id == user_id))
     user_object = CurrentUserModel.model_validate(user_object)
 
@@ -106,17 +108,20 @@ def get_current_user(
     return user_object
 
 
-def is_rate_limited(
+LIMIT = 10
+WINDOW_SECONDS = 60
+
+
+def rate_limited(
         current_user: CurrentUserModel = Depends(get_current_user),
-        limit: int = 10,
-        window_seconds: int = 60,
         redis: Redis = Depends(get_redis)
-        ) -> bool:
-    current_window = int(time.time() // window_seconds)
+        ) -> None:
+    current_window = int(time.time() // WINDOW_SECONDS)
     key = f"rate_limit:{current_user.id}:{current_window}"
     with redis.pipeline() as pipe:
         pipe.incr(key)
-        pipe.expire(key, window_seconds)
+        pipe.expire(key, WINDOW_SECONDS)
         request_count, _ = pipe.execute()
-    if request_count > limit:
+    if request_count > LIMIT:
+        print(request_count)
         raise RateLimitExceeded
