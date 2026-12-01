@@ -157,4 +157,4 @@ def logout_user(
     if payload and (jti := payload.get("jti")) and (exp := payload.get("exp")):
         ttl = int(exp) - int(datetime.now(UTC).timestamp())
         if ttl > 0:
-            redis.setex(name=f"blacklist:{jti}", time=ttl, value="revoked")
+            redis.set(name=f"blacklist:{jti}", ex=ttl, value="revoked")

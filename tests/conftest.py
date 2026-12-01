@@ -27,10 +27,9 @@ TestingSessionLocal = sessionmaker(
 
 @pytest.fixture
 def fake_redis():
-    server = fakeredis.FakeServer()
-    r = fakeredis.FakeRedis(server=server, decode_responses=True)
-    yield r
-    r.flushall()
+    fake_client = fakeredis.FakeRedis(decode_responses=True)
+    yield fake_client
+    fake_client.flushall()
 
 
 @pytest.fixture(scope="session", autouse=True)
