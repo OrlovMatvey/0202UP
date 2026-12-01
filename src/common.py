@@ -5,7 +5,7 @@ from fastapi import Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
-from pydantic import ValidationError
+from pydantic import BaseModel, EmailStr, ValidationError
 from starlette.exceptions import HTTPException as StarletteException
 
 from src.config import settings
@@ -79,3 +79,13 @@ def general_exception_handler(
         status_code=context["status_code"], request=request,
         name="error.html", context=context
     )
+
+
+class CurrentUserModel(BaseModel):
+    id: int
+    username: str
+    email: EmailStr
+    is_admin: bool
+
+    class Config:
+        from_attributes = True

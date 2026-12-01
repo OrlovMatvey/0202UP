@@ -1,8 +1,8 @@
 """Главный модуль запуска приложения"""
 import uvicorn
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 from starlette.exceptions import HTTPException as StarletteException
@@ -14,6 +14,7 @@ from src.common import (
     general_exception_handler,
 )
 from src.config import settings
+from src.dependencies import is_authenticated, rate_limited
 from src.exceptions import AppException, UnauthorizedError
 
 app = FastAPI()
@@ -28,14 +29,14 @@ app.mount("/static", StaticFiles(directory=settings.STATIC_DIR), name="static")
 app.include_router(auth_router)
 
 
-@app.get("/")
+@app.get("/", dependencies=[Depends(rate_limited), Depends(is_authenticated)])
 def main() -> RedirectResponse:
     """Точка входа в приложение
 
     Returns:
         RedirectResponse: Редирект на главную страницу
     """
-    return RedirectResponse(url="/Auth/SignUp", status_code=303)
+    return Response(status_code=200)
 
 
 if __name__ == "__main__":

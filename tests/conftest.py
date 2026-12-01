@@ -7,10 +7,9 @@ from sqlalchemy.orm import sessionmaker
 import src.auth  # noqa: F401
 from src.config import settings
 from src.database import Base
-from src.dependencies import get_db
+from src.dependencies import get_db, get_redis
 from src.init_db import init_database
 from src.main import app
-from src.redis_client import get_redis
 
 TEST_DB_NAME = f"test_{settings.DB_NAME}"
 TEST_DATABASE_URL = settings.DB_URL.replace(
@@ -27,10 +26,9 @@ TestingSessionLocal = sessionmaker(
 
 @pytest.fixture
 def fake_redis():
-    server = fakeredis.FakeServer()
-    r = fakeredis.FakeRedis(server=server, decode_responses=True)
-    yield r
-    r.flushall()
+    fake_client = fakeredis.FakeRedis(decode_responses=True)
+    yield fake_client
+    fake_client.flushall()
 
 
 @pytest.fixture(scope="session", autouse=True)
